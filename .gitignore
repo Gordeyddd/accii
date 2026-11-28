@@ -1,0 +1,30 @@
+*.pyc
+__pycache__/
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Databases
+*.sqlite3
+*.db
+
+# Media & Static
+/media/
+/staticfiles/
+
+# Environment & IDE
+.env
+.idea/
+.vscode/
+
+# Celery
+celerybeat-schedule
+celerybeat.pid
+
+# Docker
+.docker/
