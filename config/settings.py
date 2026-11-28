@@ -177,8 +177,13 @@ SPECTACULAR_SETTINGS = {
 
 
 # CORS Configuration for Vercel and Frontend Clients
+from corsheaders.defaults import default_headers
+
 CORS_ALLOW_ALL_ORIGINS = True
 CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOW_HEADERS = list(default_headers) + [
+    'ngrok-skip-browser-warning',
+]
 
 # CSRF Trusted Origins for Railway & Vercel
 CSRF_TRUSTED_ORIGINS = [
