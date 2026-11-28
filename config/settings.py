@@ -4,6 +4,7 @@ Django settings for accii project.
 
 from pathlib import Path
 import os
+import urllib.parse
 
 # Try loading .env file if python-dotenv is available
 try:
@@ -80,9 +81,23 @@ ASGI_APPLICATION = 'config.asgi.application'
 
 
 # Database Configuration
-# Uses PostgreSQL if DB_HOST is provided, otherwise falls back to SQLite for local development
+# Supports Railway/Cloud DATABASE_URL, local DB_HOST, or SQLite fallback
+DATABASE_URL = os.environ.get('DATABASE_URL')
 DB_HOST = os.environ.get('DB_HOST')
-if DB_HOST:
+
+if DATABASE_URL:
+    url = urllib.parse.urlparse(DATABASE_URL)
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': url.path[1:],
+            'USER': url.username or '',
+            'PASSWORD': url.password or '',
+            'HOST': url.hostname or '',
+            'PORT': url.port or 5432,
+        }
+    }
+elif DB_HOST:
     DATABASES = {
         'default': {
             'ENGINE': os.environ.get('DB_ENGINE', 'django.db.backends.postgresql'),
@@ -162,12 +177,17 @@ SPECTACULAR_SETTINGS = {
 
 
 # CORS Configuration for Vercel and Frontend Clients
-CORS_ALLOWED_ORIGINS = [
-    origin.strip() for origin in os.environ.get('CORS_ALLOWED_ORIGINS', '').split(',') if origin.strip()
-]
+CORS_ALLOW_ALL_ORIGINS = True
 CORS_ALLOW_CREDENTIALS = True
 
-CORS_ALLOW_ALL_ORIGINS=True
+# CSRF Trusted Origins for Railway & Vercel
+CSRF_TRUSTED_ORIGINS = [
+    'https://*.up.railway.app',
+    'https://*.vercel.app',
+]
+extra_csrf = os.environ.get('CSRF_TRUSTED_ORIGINS', '')
+if extra_csrf:
+    CSRF_TRUSTED_ORIGINS.extend([origin.strip() for origin in extra_csrf.split(',') if origin.strip()])
 
 # Celery & Redis Settings
 CELERY_BROKER_URL = os.environ.get('CELERY_BROKER_URL', 'redis://localhost:6379/0')
